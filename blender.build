@@ -7,7 +7,7 @@ TARNAMEEXTRA=
 TARSEP="-"
 TARDIR=${SOURCE}/b
 #TAR_EXT=.tar.gz
-VERSION=5.2.4
+VERSION=5.3.0
 VERSIONEXTRA=
 BUILD=1
 
@@ -42,7 +42,7 @@ then
 fi
 
 (cd ${TARNAME}-${VERSION}
- patch -p1 < ${CWD}/blender-ffmpeg9.patch
+# patch -p1 < ${CWD}/blender-ffmpeg9.patch
 
 # mv user-config.py user-config.py.old
 
@@ -68,7 +68,11 @@ cd _BuilD_
 if [ ${DO_CONFIGURE} == "yes" ]
 then
 
-cmake -DCMAKE_BUILD_TYPE=Release \
+
+
+cmake -DCMAKE_C_FLAGS:STRING="${SLKCFLAGS}" \
+      -DCMAKE_CXX_FLAGS:STRING="${SLKCFLAGS} -DFMT_DEPRECATED_HEAVY_CORE" \
+      -DCMAKE_BUILD_TYPE=Release \
       -DWITH_INSTALL_PORTABLE=off \
       -DWITH_PYTHON_INSTALL=off \
       -DCMAKE_INSTALL_PREFIX=/usr \
@@ -93,6 +97,7 @@ cmake -DCMAKE_BUILD_TYPE=Release \
       -DWITH_OPENVDB_BLOSC=on \
       -DWITH_USD=off \
       -DWITH_HARFBUZZ=on \
+      -DWITH_OPENTIMELINEIO=off \
       -DPYTHON_VERSION=3.14 \
       ..
 
