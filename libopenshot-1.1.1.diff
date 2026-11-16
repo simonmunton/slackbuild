@@ -1,0 +1,35 @@
+--- libopenshot-1.1.1/src/CVObjectDetection.cpp.orig	2026-11-01 22:07:14.000000000 +0000
++++ libopenshot-1.1.1/src/CVObjectDetection.cpp	2026-11-16 16:30:42.603932007 +0000
+@@ -159,9 +159,9 @@
+ 
+     const double xScale = targetMaskBox.width / sourceMaskBox.width;
+     const double yScale = targetMaskBox.height / sourceMaskBox.height;
+-    cv::Mat transform = (cv::Mat_<double>(2, 3) <<
+-        xScale, 0.0, targetMaskBox.x - xScale * sourceMaskBox.x,
+-        0.0, yScale, targetMaskBox.y - yScale * sourceMaskBox.y);
++    cv::Mat transform = (cv::Mat_<double>({2, 3},
++        {xScale, 0.0, targetMaskBox.x - xScale * sourceMaskBox.x,
++        0.0, yScale, targetMaskBox.y - yScale * sourceMaskBox.y}));
+ 
+     cv::Mat source = DecodeBinaryMaskRLE(sourceMask);
+     cv::Mat transformed;
+--- libopenshot-1.1.1/src/sort_filter/KalmanTracker.cpp.orig	2026-11-01 22:07:14.000000000 +0000
++++ libopenshot-1.1.1/src/sort_filter/KalmanTracker.cpp	2026-11-16 16:29:00.557803040 +0000
+@@ -22,7 +22,7 @@
+ 
+ 	measurement = Mat::zeros(measureNum, 1, CV_32F);
+ 
+-	kf.transitionMatrix = (Mat_<float>(8, 8) << 1, 0, 0, 0, 1, 0, 0, 0,
++	kf.transitionMatrix = (Mat_<float>({8, 8}, {1, 0, 0, 0, 1, 0, 0, 0,
+ 
+ 						   0, 1, 0, 0, 0, 1, 0, 0,
+ 						   0, 0, 1, 0, 0, 0, 1, 0,
+@@ -30,7 +30,7 @@
+ 						   0, 0, 0, 0, 1, 0, 0, 0,
+ 						   0, 0, 0, 0, 0, 1, 0, 0,
+ 						   0, 0, 0, 0, 0, 0, 1, 0,
+-						   0, 0, 0, 0, 0, 0, 0, 1);
++						   0, 0, 0, 0, 0, 0, 0, 1}));
+ 
+ 	setIdentity(kf.measurementMatrix);
+ 	setIdentity(kf.processNoiseCov, Scalar::all(1e-1));
