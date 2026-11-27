@@ -7,9 +7,9 @@ TARNAMEEXTRA=
 TARSEP="-"
 TARDIR=${SOURCE}/p
 #TAR_EXT=.tar.gz
-VERSION=2.5.2
+VERSION=2.6.1
 VERSIONEXTRA=
-BUILD=2
+BUILD=1
 
 WEBPAGE="http://www.pygame.org/"
 
@@ -45,6 +45,7 @@ fi
 
 (cd ${TARNAME}-${VERSION}
 # patch -p1 < ${CWD}/pygame-1.9.6.diff
+  sed -i "s/distutils.ccompiler.spawn/distutils.spawn.spawn/" setup.py
 )
 fi
 
@@ -75,9 +76,13 @@ then
 
 fi
 
+export PYGAME_DETECT_AVX2=1
+export CFLAGS="-mavx2"
+
 if [ ${DO_MAKE} == "yes" ]
 then
 #make ${NUM_JOBS} || exit
+python3 setup.py -config -auto || exit
 python3 setup.py build || exit
 fi
 
