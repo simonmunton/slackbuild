@@ -1,2 +1,2 @@
 #!/bin/sh
-export PATH_TO_FX=/usr/lib/javafx/lib
+export PATH_TO_FX_JMODS=/usr/lib/javafx/lib
