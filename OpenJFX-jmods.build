@@ -1,0 +1,103 @@
+#!/bin/bash
+#
+. build_funcs
+
+TARNAME=openjfx
+TARNAMEEXTRA=
+TARSEP="-"
+TARDIR=${SOURCE}/o/OpenJDK/21
+TAR_EXT=
+VERSION=21.0.2
+VERSIONEXTRA=_linux-x64_bin-jmods
+BUILD=1
+
+WEBPAGE="https://openjdk.org/"
+# https://jdk.java.net/
+
+#POLICY_FILE=jce_policy-8.zip
+
+#TAR_PROG=
+#TAR_OPTS=
+PKGNAME=openjfx-jmods
+#PKGVERSION=
+#BUILD_SUFFIX=
+#ARCH=
+
+
+FULL_TARNAME=${TARDIR}/${TARNAME}${TARNAMEEXTRA}${TARSEP}${VERSION}${VERSIONEXTRA}${TAR_EXT}
+
+echo $FULL_TARNAME
+
+pre_unpack
+
+
+if [ ! -f ${FULL_TARNAME} ]
+then
+  echo Can\'t find ${FULL_TARNAME}
+  exit
+fi
+
+pre_configure
+
+if [ ${DO_CONFIGURE} == "yes" ]
+then
+:
+fi
+
+if [ ${DO_MAKE} == "yes" ]
+then
+:
+fi
+
+if [ ${DO_INSTALL} != "yes" ]
+then
+  exit
+fi
+
+(cd ${PKG}
+ mkdir -p usr/lib${LIBDIRSUFFIX}
+ cd usr/lib${LIBDIRSUFFIX}
+ tar xf ${FULL_TARNAME}
+
+ f=`echo javafx*`
+ mv $f javafx-jmods
+ ln -sf javafx $f
+
+ cd ../..
+ mkdir -p etc/profile.d
+ cp -a ${CWD}/OpenJFX-jmods.{sh,csh} etc/profile.d
+ sed -i "s@usr/lib@usr/lib${LIBDIRSUFFIX}@" etc/profile.d/OpenJFX-jmods.{sh,csh}
+ chmod 755 etc/profile.d/*
+)
+
+#strip_binaries
+
+fix_links
+
+compress_manpages
+
+compress_info
+
+cp -a \
+  AUTHORS COPYING* INSTALL NEWS PLANS README* TODO \
+  ${PKG}/usr/doc/${TARNAME}-${VERSION}
+
+fix_docs
+
+#-----handy-ruler-for-slack-desc-width-------------------------------|
+make_slack_desc << EOF "JavaFX jmods"
+JavaFX is an open source, next generation client application
+platform for desktop, mobile and embedded systems built on Java. It
+is a collaborative effort by many individuals and companies with the
+goal of producing a modern, efficient, and fully featured toolkit
+for developing rich client applications.
+
+EOF
+
+post_install
+
+cd ${PKG}
+su -c "chown -R root:root ${PKG}; \
+find . -type d -exec chmod 755 {} \; ; \
+makepkg -l y -c n ${PKGDIR}${PKGNAME}-${PKGVERSION}-${ARCH}-${BUILD}${BUILD_SUFFIX}.tgz; \
+chown -R ${USERNAME}:${GROUP} ${PKG}"

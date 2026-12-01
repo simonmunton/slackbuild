@@ -1,0 +1,109 @@
+diff --git a/include/mdbtools.h.in b/include/mdbtools.h.in
+index c374d1c..af50dcc 100644
+--- a/include/mdbtools.h.in
++++ b/include/mdbtools.h.in
+@@ -124,6 +124,7 @@ enum {
+ 	MDB_MEMO = 0x0c,
+ 	MDB_REPID = 0x0f,
+ 	MDB_NUMERIC = 0x10,
++	MDB_BIGBINARY = 0x11,
+ 	MDB_COMPLEX = 0x12
+ };
+ 
+diff --git a/src/libmdb/backend.c b/src/libmdb/backend.c
+index 92f1c6b..2813dc7 100644
+--- a/src/libmdb/backend.c
++++ b/src/libmdb/backend.c
+@@ -1346,7 +1346,7 @@ mdb_print_schema(MdbHandle *mdb, FILE *outfile, char *tabname, char *dbnamespace
+ }
+ 
+ #define MDB_BINEXPORT_MASK 0x0F
+-#define is_binary_type(x) (x==MDB_OLE || x==MDB_BINARY || x==MDB_REPID)
++#define is_binary_type(x) (x==MDB_OLE || x==MDB_BINARY || x==MDB_REPID || x==MDB_BIGBINARY)
+ #define is_quote_type(x) (is_binary_type(x) || x==MDB_TEXT || x==MDB_MEMO || x==MDB_DATETIME)
+ //#define DONT_ESCAPE_ESCAPE
+ void
+diff --git a/src/libmdb/data.c b/src/libmdb/data.c
+index 4344f5c..9f6cd5e 100644
+--- a/src/libmdb/data.c
++++ b/src/libmdb/data.c
+@@ -18,6 +18,7 @@
+ 
+ #include "mdbtools.h"
+ 
++#include <string.h>
+ #include <time.h>
+ 
+ #define OFFSET_MASK 0x1fff
+@@ -336,10 +337,19 @@ int ret;
+ 			} else {
+ 				str = mdb_col_to_string(mdb, mdb->pg_buf, start, col->col_type, len);
+ 			}
++			if (col->col_type == MDB_BIGBINARY) {
++				//fprintf(stdout,"len %d size %d bsz %d\n",len, col->col_size, mdb->bind_size);
++				memcpy(col->bind_ptr, str, col->col_size > mdb->bind_size ? mdb->bind_size : col->col_size);
++			} else {
+ 			snprintf(col->bind_ptr, mdb->bind_size, "%s", str);
++			}
+ 			g_free(str);
+ 		}
++		if (col->col_type == MDB_BIGBINARY) {
++			ret = col->col_size > mdb->bind_size ? mdb->bind_size : col->col_size;
++		} else {
+ 			ret = strlen(col->bind_ptr);
++		}
+ 		if (col->len_ptr) {
+ 			*col->len_ptr = ret;
+ 		}
+@@ -1189,6 +1199,15 @@ char *mdb_col_to_string(MdbHandle *mdb, void *buf, int start, int datatype, int
+ 				text[size] = '\0';
+ 			}
+ 		break;
++		case MDB_BIGBINARY:
++			if (size<0) {
++				text = g_strdup("");
++			} else {
++				text = g_malloc(size+1);
++				memcpy(text, (char*)buf+start, size);
++				text[size] = '\0';
++			}
++		break;
+ 		case MDB_TEXT:
+ 			if (size<0) {
+ 				text = g_strdup("");
+@@ -1297,6 +1316,9 @@ int mdb_col_fixed_size(MdbColumn *col)
+ 		case MDB_BINARY:
+ 			return -1;
+ 		break;
++		case MDB_BIGBINARY:
++			return -1;
++		break;
+ 		case MDB_MEMO:
+ 			return -1;
+ 		break;
+diff --git a/src/libmdb/props.c b/src/libmdb/props.c
+index 37c95e5..f6baf4a 100644
+--- a/src/libmdb/props.c
++++ b/src/libmdb/props.c
+@@ -154,7 +154,7 @@ mdb_read_props(MdbHandle *mdb, GPtrArray *names, gchar *kkd, int len)
+ 		if (dtype == MDB_BOOL) {
+ 			g_hash_table_insert(props->hash, g_strdup(name),
+ 				g_strdup(kkd[pos + 8] ? "yes" : "no"));
+-		} else if (dtype == MDB_BINARY || dtype == MDB_OLE) {
++		} else if (dtype == MDB_BINARY || dtype == MDB_OLE || dtype == MDB_BIGBINARY) {
+ 			g_hash_table_insert(props->hash, g_strdup(name),
+ 				g_strdup_printf("(binary data of length %d)", dsize));
+ 		} else {
+diff --git a/src/util/mdb-export.c b/src/util/mdb-export.c
+index d6edb60..8797c32 100755
+--- a/src/util/mdb-export.c
++++ b/src/util/mdb-export.c
+@@ -21,7 +21,7 @@
+ 
+ #define EXPORT_BIND_SIZE 200000
+ 
+-#define is_binary_type(x) (x==MDB_OLE || x==MDB_BINARY || x==MDB_REPID)
++#define is_binary_type(x) (x==MDB_OLE || x==MDB_BINARY || x==MDB_REPID || x==MDB_BIGBINARY)
+ 
+ static char *escapes(char *s);
+ static int truncation_warned = 0;
