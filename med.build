@@ -7,9 +7,9 @@ TARNAMEEXTRA=
 TARSEP="-"
 TARDIR=${SOURCE}/m
 #TAR_EXT=.tar.gz
-VERSION=4.1.0+repack
+VERSION=6.0.1+repack
 VERSIONEXTRA=
-BUILD=6
+BUILD=1
 
 WEBPAGE="https://launchpad.net/ubuntu/+source/med-fichier/"
 #https://www.salome-platform.org/downloads/current-version
@@ -45,15 +45,15 @@ then
 fi
 
 (cd ${TARNAME}-${VERSION}
- patch -p1 < ${CWD}/med-tests-fix-diff-filters.patch
- patch -p1 < ${CWD}/med-check_hdf5.patch
- patch -p1 < ${CWD}/med-fix-stack-smashing-in-test.patch
- patch -p1 < ${CWD}/med-hdf5-1.14.patch
- patch -p1 < ${CWD}/med-fix-swig-deprecated-python.patch
- patch -p1 < ${CWD}/med-swig-4.3.patch
- patch -p1 < ${CWD}/med-incompatible-pointer-types.patch
+# patch -p1 < ${CWD}/med-tests-fix-diff-filters.patch
+# patch -p1 < ${CWD}/med-check_hdf5.patch
+# patch -p1 < ${CWD}/med-fix-stack-smashing-in-test.patch
+# patch -p1 < ${CWD}/med-hdf5-1.14.patch
+# patch -p1 < ${CWD}/med-fix-swig-deprecated-python.patch
+# patch -p1 < ${CWD}/med-swig-4.3.patch
+# patch -p1 < ${CWD}/med-incompatible-pointer-types.patch
 
- patch -p1 < ${CWD}/med-fichier-4.1.0+repack.diff
+# patch -p1 < ${CWD}/med-fichier-4.1.0+repack.diff
 
  ./bootstrap
 )
@@ -71,18 +71,16 @@ if [ -f ./configure ]
 then
 CFLAGS="${SLKCFLAGS} -DH5_USE_110_API" \
 CXXFLAGS="${SLKCFLAGS} -DH5_USE_110_API" \
-LDFLAGS="-lz" \
+LDFLAGS="-lz -lsz" \
 PYTHON_VERSION=3 \
 ./configure --prefix=/usr \
             --sysconfdir=/etc \
             --libdir=/usr/lib${LIBDIRSUFFIX} \
             --localstatedir=/var/lib \
-	    --mandir=/usr/man \
-	    --disable-dependency-tracking \
-
-
-#	    --with-hdf5=/opt/hdf5-1.10 \
-#	    --with-hdf5-lib=/opt/hdf5-1.10/lib${LIBDIRSUFFIX}
+            --mandir=/usr/man \
+            --disable-dependency-tracking \
+            --with-hdf5=/opt/hdf5-1.14 \
+            --with-hdf5-lib=/opt/hdf5-1.14/lib${LIBDIRSUFFIX}
 
 #	    --with-hdf5-lib=/usr/lib${LIBDIRSUFFIX} \
 #	    --with-hdf5-include=/usr/include \
