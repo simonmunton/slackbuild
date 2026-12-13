@@ -7,9 +7,9 @@ TARNAMEEXTRA=
 TARSEP="-"
 TARDIR=${SOURCE}/r
 #TAR_EXT=.tar.gz
-VERSION=13.5.3
+VERSION=15.0.0
 VERSIONEXTRA=
-BUILD=4
+BUILD=1
 
 WEBPAGE="https://pypi.org/project/rich/"
 
@@ -79,7 +79,8 @@ if [ ${DO_MAKE} == "yes" ]
 then
 #make ${NUM_JOBS} || exit
 #python3 setup.py build || exit
-python3 -c 'import setuptools; setuptools.setup()' build || exit
+#python3 -c 'import setuptools; setuptools.setup()' build || exit
+python3 -m build --wheel --no-isolation || exit
 fi
 
 if [ ${DO_INSTALL} != "yes" ]
@@ -89,7 +90,8 @@ fi
 
 #make install DESTDIR=${PKG}
 #python3 setup.py install --root=${PKG}
-python3 -c 'import setuptools; setuptools.setup()' install --root=${PKG}
+#python3 -c 'import setuptools; setuptools.setup()' install --root=${PKG}
+python3 -m installer --destdir "$PKG" dist/*.whl
 
 strip_binaries
 
