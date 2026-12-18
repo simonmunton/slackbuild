@@ -7,7 +7,7 @@ TARNAMEEXTRA=
 TARSEP="-"
 TARDIR=${SOURCE}/l
 #TAR_EXT=.tar.gz
-VERSION=12.0.0
+VERSION=12.10.0
 VERSIONEXTRA=
 BUILD=1
 
@@ -111,6 +111,12 @@ cd ..
 
 strip_binaries
 
+mkdir -p ${PKG}/etc/rc.d
+cp ${CWD}/libvirt-rc.libvirt ${PKG}/etc/rc.d/rc.libvirt.new
+chmod 755 ${PKG}/etc/rc.d/rc.libvirt.new
+
+doinst_config etc/rc.d/rc.libvirt.new
+
 fix_links
 
 compress_manpages
@@ -122,6 +128,39 @@ cp -a \
   ${PKG}/usr/doc/${TARNAME}-${VERSION}
 
 fix_docs
+
+
+# create certificate for /etc/pki/CA/cacert.pem
+
+# certtool --generate-privkey > cakey.pem
+# cat > ca.info <<EOF
+# cn ACME Organization, Inc.
+# ca
+# cert_signing_key
+# EOF
+# certtool --generate-self-signed --load-privkey cakey.pem --template ca.info --outfile cacert.pem
+# cp cacert.pem /etc/pki/CA/
+
+
+# create server certificate for /etc/pki/libvirt
+
+# certtool --generate-privkey > serverkey.pem
+# cat > server.info << EOF
+# organization = munton
+# cn = scarab.home
+# dns_name = scarab
+# ip_address = 192.168.42.16
+# tls_www_server
+# signing_key
+# EOF
+# certtool --generate-certificate --load-privkey serverkey.pem \
+#   --load-ca-certificate cacert.pem --load-ca-privkey cakey.pem \
+#   --template server.info --outfile servercert.pem
+# mkdir -p /etc/pki/libvirt/private
+# cp serverkey.pem /etc/pki/libvirt/private/
+# cp servercert.pem /etc/pki/libvirt/
+
+
 
 #-----handy-ruler-for-slack-desc-width-------------------------------|
 make_slack_desc << EOF "Libvirt API for virtualization"
